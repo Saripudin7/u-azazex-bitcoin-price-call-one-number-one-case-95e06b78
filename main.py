@@ -24,17 +24,23 @@ ENTRY = (
 MAX_CHARS = 280
 
 
-def main() -> None:
-    # Gate: the entry must be 1-280 non-whitespace characters, matching
-    # the competition's sealed scorer. Fail loudly instead of writing
-    # an invalid entry.
-    if not ENTRY.strip():
+def validate_entry(text: str) -> None:
+    """Gate: the entry must be a single line of 1-280 non-whitespace
+    characters, matching the competition's sealed scorer. Fail loudly
+    instead of writing an invalid entry."""
+    if not text.strip():
         raise ValueError("entry is empty or only whitespace")
-    if len(ENTRY) > MAX_CHARS:
+    if "\n" in text.strip():
+        raise ValueError("entry must be a single line")
+    if len(text) > MAX_CHARS:
         raise ValueError(
             "entry is %d characters, over the %d-character limit"
-            % (len(ENTRY), MAX_CHARS)
+            % (len(text), MAX_CHARS)
         )
+
+
+def main() -> None:
+    validate_entry(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT", "/output")
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, "entry.txt")
