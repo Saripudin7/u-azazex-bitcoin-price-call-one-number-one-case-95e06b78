@@ -17,3 +17,15 @@ On 4 December 2026 (~10:00 WIB) BTC traded around $52,500–$53,100 after a shar
 ## How it works
 
 `main.py` (Python 3 standard library only) writes the fixed forecast text to `/output/entry.txt` (or `$MAKEFUN_OUTPUT/entry.txt` when set) and validates it first: a single line of 1–280 characters, not only whitespace. The program is fully deterministic — every run writes identical bytes (verified: two runs produce the same sha256).
+
+## Verification
+
+Run the entry twice into separate output directories and compare:
+
+```sh
+MAKEFUN_OUTPUT=/tmp/check-a python3 main.py
+MAKEFUN_OUTPUT=/tmp/check-b python3 main.py
+sha256sum /tmp/check-a/entry.txt /tmp/check-b/entry.txt
+```
+
+Both runs write identical bytes: one line of 266 characters.

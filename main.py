@@ -9,6 +9,11 @@ quantum-FUD flush from ~$59,500 to a ~$50,855 low, BTC is basing near
 $53,000, so an oversold bounce retraces about half the drop toward
 $55,000 resistance. The program itself is deterministic: it always
 writes the same text, so repeated runs produce identical bytes.
+
+Method: the call is the halfway retracement of the flush, rounded to
+the nearest hundred below the $55,000 resistance zone — a bounce
+target, not a recovery target — with the flush low as the explicit
+invalidation level.
 """
 
 import os
@@ -22,6 +27,7 @@ ENTRY = (
 )
 
 MAX_CHARS = 280
+OUTPUT_FILENAME = "entry.txt"
 
 
 def validate_entry(text: str) -> None:
@@ -39,13 +45,20 @@ def validate_entry(text: str) -> None:
         )
 
 
+def write_entry(text: str, output_dir: str) -> str:
+    """Write the validated entry to entry.txt under output_dir and
+    return the path written."""
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, OUTPUT_FILENAME)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
+
+
 def main() -> None:
     validate_entry(ENTRY)
     output_dir = os.environ.get("MAKEFUN_OUTPUT", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+    write_entry(ENTRY, output_dir)
 
 
 if __name__ == "__main__":
