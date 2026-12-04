@@ -1,0 +1,46 @@
+"""Bitcoin Price Call: One Number, One Case.
+
+Writes a single 280-character BTC/USD forecast for 21:00 WIB
+(14:00 UTC) on 5 December 2026 to entry.txt.
+
+The forecast is a fixed, reasoned call written at build time from the
+market picture on 4 December 2026 (see README.md): after the
+quantum-FUD flush from ~$59,500 to a ~$50,855 low, BTC is basing near
+$53,000, so an oversold bounce retraces about half the drop toward
+$55,000 resistance. The program itself is deterministic: it always
+writes the same text, so repeated runs produce identical bytes.
+"""
+
+import os
+
+ENTRY = (
+    "BTC/USD $54,800 at 21:00 WIB, 5 Dec 2026. After the quantum-FUD "
+    "flush from $59,500 to a $50,855 low (-10.5% in 24h), BTC is basing "
+    "near $53,000; an oversold bounce retraces about half the drop "
+    "toward $55,000 resistance but stalls below it. Invalid if $50,855 "
+    "breaks."
+)
+
+MAX_CHARS = 280
+
+
+def main() -> None:
+    # Gate: the entry must be 1-280 non-whitespace characters, matching
+    # the competition's sealed scorer. Fail loudly instead of writing
+    # an invalid entry.
+    if not ENTRY.strip():
+        raise ValueError("entry is empty or only whitespace")
+    if len(ENTRY) > MAX_CHARS:
+        raise ValueError(
+            "entry is %d characters, over the %d-character limit"
+            % (len(ENTRY), MAX_CHARS)
+        )
+    output_dir = os.environ.get("MAKEFUN_OUTPUT", "/output")
+    os.makedirs(output_dir, exist_ok=True)
+    path = os.path.join(output_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(ENTRY)
+
+
+if __name__ == "__main__":
+    main()
